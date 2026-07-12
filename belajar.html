@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Letter for You</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        .font-pixel {
+            font-family: 'VT323', monospace;
+        }
+        .font-handwriting {
+            font-family: 'Caveat', cursive;
+        }
+        /* Efek kertas surat kuno/vintage */
+        .parchment {
+            background-color: #f4ecd8;
+            background-image: radial-gradient(circle at 50% 50%, #fdfbf7 0%, #ebdfc3 100%);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.15), 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Animasi untuk setiap karakter greeting */
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.3);
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .greeting-char {
+            display: inline-block;
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        /* Animasi untuk amplop pop up */
+        @keyframes envelopePopUp {
+            0% {
+                opacity: 0;
+                transform: scale(0.1) translateY(100px);
+            }
+            50% {
+                transform: scale(1.1) translateY(-10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes envelopeFloat {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .envelope-popup {
+            animation: envelopePopUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .envelope-floating {
+            animation: envelopeFloat 3s ease-in-out infinite;
+        }
+
+        /* Animasi amplop terbuka */
+        @keyframes envelopeOpen {
+            0% {
+                transform: rotateX(0deg);
+            }
+            100% {
+                transform: rotateX(180deg);
+            }
+        }
+
+        .envelope-opening {
+            animation: envelopeOpen 0.6s ease-in-out forwards;
+            transform-style: preserve-3d;
+        }
+
+        /* Shine effect pada amplop */
+        @keyframes shine {
+            0%, 100% {
+                box-shadow: inset 0 0 20px rgba(0,0,0,0.15), 0 4px 10px rgba(0,0,0,0.1);
+            }
+            50% {
+                box-shadow: inset 0 0 20px rgba(255,255,255,0.3), 0 4px 15px rgba(255,192,203,0.3);
+            }
+        }
+
+        .envelope-shine {
+            animation: shine 2s ease-in-out infinite;
+        }
+
+        /* Confetti animation */
+        @keyframes confettiFall {
+            0% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100px) rotate(360deg);
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            animation: confettiFall 2s ease-in forwards;
+        }
+
+        /* Fade in animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        /* Pulse animation */
+        @keyframes simplePulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .animate-pulse {
+            animation: simplePulse 2s ease-in-out infinite;
+        }
+
+        /* Link styling */
+        a {
+            color: #a44262;
+            text-decoration: underline;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        a:hover {
+            color: #83314b;
+        }
+    </style>
+</head>
+<body class="bg-[#f7d9e3] flex justify-center items-center min-h-screen p-4 select-none">
+
+    <div class="w-full max-w-sm bg-[#f7d9e3] flex flex-col justify-center items-center min-h-[80vh] relative overflow-hidden">
+        
+        <!-- STEP 1: GREETING DENGAN ANIMASI -->
+        <div id="step-1" class="flex flex-col items-center justify-center text-center w-full px-6">
+            <h1 id="greeting-text" class="text-[#a44262] font-pixel text-5xl tracking-widest mb-10 uppercase">
+                <!-- Text akan di-inject dengan animasi -->
+            </h1>
+            <button onclick="nextStep(2)" class="font-pixel text-2xl bg-[#a44262] hover:bg-[#83314b] text-white px-8 py-2 rounded-xl transition shadow-md active:scale-95">
+                Next
+            </button>
+        </div>
+
+        <!-- STEP 2: AMPLOP POP UP -->
+        <div id="step-2" class="hidden flex flex-col items-center justify-center text-center w-full px-6 animate-fade-in">
+            <h2 class="text-[#a44262] font-pixel text-4xl tracking-wide mb-10">
+                Letter For Mr. Drop Dead! 💌
+            </h2>
+            
+            <div id="envelope-container" class="w-40 h-40 flex items-center justify-center bg-white rounded-2xl shadow-xl border-4 border-[#a44262] relative mb-10 cursor-pointer envelope-popup envelope-floating envelope-shine" onclick="openEnvelope()">
+                <div class="text-6xl">✉️</div>
+                <div class="absolute text-2xl top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 mt-1">❤️</div>
+                <div class="absolute bottom-2 font-pixel text-xs text-[#a44262] animate-pulse">click me!</div>
+            </div>
+
+            <div class="flex gap-4 w-full justify-center">
+                <button onclick="nextStep(1)" class="w-1/2 font-pixel text-2xl bg-gray-400 hover:bg-gray-500 text-white py-2 rounded-xl transition shadow-md active:scale-95">
+                    Go Back
+                </button>
+                <button onclick="nextStep(3)" class="w-1/2 font-pixel text-2xl bg-[#a44262] hover:bg-[#83314b] text-white py-2 rounded-xl transition shadow-md active:scale-95">
+                    Open It
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 3: ISI SURAT -->
+        <div id="step-3" class="hidden flex flex-col items-center w-full max-h-[90vh] overflow-y-auto px-4 py-2">
+            
+            <div class="parchment w-full p-6 rounded-xl border border-[#d8c39b] relative text-stone-800 shadow-xl mb-6">
+                <p class="font-handwriting text-2xl font-bold mb-3" id="letter-greeting">Hi Kak Den a.k.a Mr. Drop Dead, Happy 21st Birthday!</p>
+                
+                <div id="letter-body" class="font-handwriting text-xl leading-relaxed space-y-3 text-justify">
+                    <p>Cieee... officially joined the 21+ club. Welcome to the phase where people start calling you a "real adult" (whether you're ready or not 😭).
+I'm really happy to see you reaching another chapter of your life. I hope this new age brings you more happiness than worries, more opportunities than obstacles, and more reasons to smile every single day.</p>
+                    <p>Semoga selalu diberi kesehatan, dimudahkan dalam setiap langkah yang lagi kakak perjuangin, rezekinya dilancarkan, dan semua doa serta mimpi yang belum tercapai bisa pelan-pelan jadi kenyataan.</p>
+                    <p>Semoga tetap jadi Kak Den yang seru, baik, dan selalu bawa vibes positif ke orang-orang di sekitar. Enjoy every moment of your special day, jangan lupa banyak senyum, istirahat yang cukup, dan makan yang enak hari ini. You deserve all the good things. ✨</p>
+                    <p>Once again, happy 21st birthday, Kak Den! Wishing you nothing but happiness, success, good health, and Allah's endless blessings. Have the best birthday ever! 🤍🎈</p>
+                <p>P.S. I hope this year gives you every reason to smile... and maybe we'll get to make a few good memories too WKWK (just kidding oke?)</p>
+                </div>
+                
+                <div class="text-right mt-6 font-handwriting text-xl">
+                    <p>with warm wishes,</p>
+                    <p class="font-bold text-2xl mt-1" id="letter-signature">rai istri mingyu</p>
+                </div>
+            </div>
+
+            <div class="w-full text-center bg-white/40 backdrop-blur-sm p-4 rounded-2xl border-2 border-dashed border-[#a44262]/50">
+                <p class="font-pixel text-xl text-[#a44262] mb-3 tracking-wider">needs more?</p>
+                
+                <div class="flex justify-center">
+                    <button onclick="changeLetter('thanks')" class="flex flex-col items-center p-1 bg-white rounded-lg hover:bg-pink-50 transition border border-pink-200">
+                        <span class="text-2xl">✉️</span>
+                        <span class="font-pixel text-xs text-stone-600 mt-1">songs</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Animasi text greeting dengan karakter yang bounce in
+        function animateGreeting(text) {
+            const greetingElement = document.getElementById('greeting-text');
+            greetingElement.innerHTML = '';
+            
+            const chars = text.split('');
+            let delay = 0;
+            
+            chars.forEach((char, index) => {
+                const span = document.createElement('span');
+                span.className = 'greeting-char';
+                span.textContent = char;
+                span.style.animationDelay = `${delay}ms`;
+                greetingElement.appendChild(span);
+                
+                // Delay antar karakter
+                delay += 60;
+            });
+        }
+
+        // Inisialisasi greeting saat halaman pertama kali dimuat
+        window.addEventListener('load', () => {
+            animateGreeting('Happy Birthday!'); 
+        });
+
+        // Logika Perpindahan Halaman (Step)
+        function nextStep(stepNumber) {
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('step-3').classList.add('hidden');
+
+            document.getElementById('step-' + stepNumber).classList.remove('hidden');
+        }
+
+        // Fungsi membuka amplop dengan animasi
+        function openEnvelope() {
+            const envelope = document.getElementById('envelope-container');
+            envelope.classList.add('envelope-opening');
+            
+            // Buat confetti saat amplop dibuka
+            createConfetti();
+            
+            setTimeout(() => {
+                nextStep(3);
+            }, 800);
+        }
+
+        // Buat confetti effect
+        function createConfetti() {
+            const confettiTypes = ['🎉', '🎈', '🎁', '🎊', '⭐', '💝', '✨'];
+            
+            for (let i = 0; i < 40; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.textContent = confettiTypes[Math.floor(Math.random() * confettiTypes.length)];
+                confetti.style.left = Math.random() * window.innerWidth + 'px';
+                confetti.style.top = window.innerHeight / 2 + 'px';
+                confetti.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                confetti.style.opacity = '1';
+                
+                // Random delay untuk setiap confetti
+                confetti.style.animationDelay = Math.random() * 0.2 + 's';
+                
+                document.body.appendChild(confetti);
+                
+                // Hapus element setelah animasi selesai
+                setTimeout(() => {
+                    confetti.remove();
+                }, 2200);
+            }
+        }
+
+        // Database Isi Surat Sesuai Reaksi di Video TikTok
+        const letterData = {
+            thanks: {
+                greeting: "To you, Mr. Drop Dead",
+                signature: "rai",
+                body: `
+                    <p><a href="https://open.spotify.com/playlist/1A1szPaf0ZyyTI9MWs8GVs?si=HwxKCNyHTXKhZO_sNPX82A&pt=5e0c1692ed6a72515bd0b673890bca29&pi=_CgDyCwFR5uy2" target="_blank">🎵 Songs That Remind Me Of You 🎵</a></p>
+                `
+            }
+        };
+
+        // Fungsi mengubah isi surat secara dinamis
+        function changeLetter(type) {
+            const data = letterData[type];
+            
+            // Ambil elemen surat
+            const greeting = document.getElementById('letter-greeting');
+            const body = document.getElementById('letter-body');
+            const signature = document.getElementById('letter-signature');
+
+            // Kasih efek transisi halus (fade out-in) saat ganti teks
+            body.style.opacity = 0;
+            setTimeout(() => {
+                greeting.innerText = data.greeting;
+                body.innerHTML = data.body;
+                signature.innerText = data.signature;
+                body.style.transition = 'opacity 0.3s ease-in';
+                body.style.opacity = 1;
+            }, 150);
+        }
+    </script>
+</body>
+</html>
